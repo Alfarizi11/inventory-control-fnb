@@ -1,0 +1,44 @@
+﻿<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard Inventaris F&amp;B</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell"><nav th:replace="~{fragments/nav :: sidebar}"></nav><main class="content">
+    <header class="page-header">
+        <div><p class="eyebrow">DASHBOARD · <span th:text="${roleLabel}">Role</span></p><h1>Selamat datang, <span th:text="${username}">pengguna</span></h1></div>
+        <p th:if="${showInventoryDashboard}">Ringkasan yang ditampilkan mengikuti hak akses akun Anda.</p>
+        <p th:if="${showCashierDashboard}">Akses kasir hanya menampilkan menu yang tersedia untuk diproses.</p>
+    </header>
+    <p class="notice success" role="status" aria-live="polite" th:if="${success}" th:text="${success}"></p>
+    <p class="notice error" role="alert" aria-live="assertive" th:if="${error}" th:text="${error}"></p>
+    <form th:action="@{/alerts/refresh}" method="post" class="toolbar" th:if="${canRunAlertCheck}">
+        <button class="button" type="submit">Jalankan Cek Alert &amp; Kirim Email Sekarang</button>
+    </form>
+    <section class="stats" aria-label="Ringkasan inventaris" th:if="${showInventoryDashboard}">
+        <article class="stat-card kpi-neutral"><span>Jenis barang</span><strong th:text="${itemCount}">0</strong><small>Master barang aktif</small></article>
+        <article class="stat-card kpi-warning"><span>Stok minimum</span><strong th:text="${lowStockCount}">0</strong><small>Perlu ditinjau untuk restock</small></article>
+        <article class="stat-card kpi-danger" th:if="${showExpirySummary}"><span>Batch kedaluwarsa / dekat</span><strong th:text="${expiryAlertCount}">0</strong><small>Periksa dan tindak lanjuti</small></article>
+    </section>
+    <section class="panel" th:if="${showInventoryDashboard}">
+        <h2>Peringatan aktif</h2>
+        <p class="empty" th:if="${#lists.isEmpty(alerts)}">Tidak ada peringatan aktif.</p>
+        <ul class="alert-list" th:unless="${#lists.isEmpty(alerts)}">
+            <li th:each="alert : ${alerts}">
+                <span class="badge" th:classappend="${alert.kind == 'LOW_STOCK' or alert.kind == 'EXPIRED' ? 'badge-danger' : 'badge-warning'}" th:text="${alert.kind}">LOW_STOCK</span>
+                <span th:text="${alert.message}">Pesan peringatan</span>
+            </li>
+        </ul>
+    </section>
+    <section class="panel" th:if="${showCashierDashboard}">
+        <h2>Area Kasir</h2>
+        <p>Menu aktif yang dapat diproses: <strong th:text="${packageCount}">0</strong></p>
+        <a class="button" th:href="@{/cashier}">Buka Kasir</a>
+    </section>
+</main></div>
+</body>
+</html>

@@ -1,0 +1,19 @@
+﻿<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Masuk | Inventori F&amp;B</title><script src="https://cdn.tailwindcss.com"></script><link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="login-card">
+    <p class="eyebrow">INVENTORI F&amp;B</p><h1>Masuk ke sistem</h1>
+    <p class="error" th:if="${param.error}">Nama pengguna atau kata sandi tidak cocok.</p>
+    <p class="success" th:if="${param.logout}">Anda sudah keluar.</p>
+    <form th:action="@{/login}" method="post">
+        <label for="username">Nama pengguna</label><input id="username" name="username" autocomplete="username" required autofocus>
+        <label for="password">Kata sandi</label><input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button type="submit">Masuk</button>
+    </form>
+</main>
+</body>
+</html>

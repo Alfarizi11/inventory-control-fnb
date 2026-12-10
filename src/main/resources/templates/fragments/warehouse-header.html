@@ -1,0 +1,33 @@
+﻿<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<header th:fragment="warehouseHeader(activePage)" sec:authorize="hasRole('HEAD_WAREHOUSE')" class="manager-header warehouse-header sticky top-0 z-30 border-b border-line bg-white">
+    <div class="manager-header-top manager-width flex h-16 items-center justify-between gap-3">
+        <a th:href="@{/dashboard}" class="flex shrink-0 items-center gap-2.5 text-ink no-underline">
+            <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-white"><span class="material-symbols-outlined">warehouse</span></span>
+            <span class="font-display text-lg font-bold tracking-tight">Inventori <span class="text-brand">F&amp;B</span></span>
+        </a>
+        <div class="flex items-center gap-2">
+            <a th:href="@{/dashboard#active-alerts}" class="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-muted no-underline hover:bg-surface" aria-label="Lihat peringatan aktif"><span class="material-symbols-outlined">notifications</span></a>
+            <div class="hidden items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-3 sm:flex">
+                <span class="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-white"><span class="material-symbols-outlined !text-base">person</span></span>
+                <span class="text-xs font-semibold text-ink"><span sec:authentication="name">warehouse</span> · Kepala Gudang</span>
+            </div>
+            <form th:action="@{/logout}" method="post"><button type="submit" class="inline-flex h-10 items-center gap-2 rounded-lg border border-line bg-white px-3 text-sm font-semibold text-muted hover:bg-surface"><span class="material-symbols-outlined">logout</span><span class="hidden sm:inline">Keluar</span></button></form>
+        </div>
+    </div>
+    <nav aria-label="Navigasi utama gudang" class="border-t border-line bg-white">
+        <div class="manager-width flex items-center gap-1 overflow-x-auto">
+            <a class="manager-tab" th:classappend="${activePage == 'dashboard' ? ' active' : ''}" th:href="@{/dashboard}" th:attr="aria-current=${activePage == 'dashboard' ? 'page' : null}"><span class="material-symbols-outlined">space_dashboard</span>Dashboard</a>
+            <a class="manager-tab" th:classappend="${activePage == 'items' ? ' active' : ''}" th:href="@{/items}" th:attr="aria-current=${activePage == 'items' ? 'page' : null}"><span class="material-symbols-outlined">inventory_2</span>Barang</a>
+            <a class="manager-tab" th:classappend="${activePage == 'suppliers' ? ' active' : ''}" th:href="@{/suppliers}" th:attr="aria-current=${activePage == 'suppliers' ? 'page' : null}"><span class="material-symbols-outlined">local_shipping</span>Supplier</a>
+            <a class="manager-tab" th:classappend="${activePage == 'goods-in' ? ' active' : ''}" th:href="@{/goods-in}" th:attr="aria-current=${activePage == 'goods-in' ? 'page' : null}"><span class="material-symbols-outlined">move_to_inbox</span>Barang Masuk</a>
+            <a class="manager-tab" th:classappend="${activePage == 'goods-out' ? ' active' : ''}" th:href="@{/goods-out}" th:attr="aria-current=${activePage == 'goods-out' ? 'page' : null}"><span class="material-symbols-outlined">outbox</span>Barang Keluar</a>
+            <a class="manager-tab" th:classappend="${activePage == 'adjustments' ? ' active' : ''}" th:href="@{/adjustments}" th:attr="aria-current=${activePage == 'adjustments' ? 'page' : null}"><span class="material-symbols-outlined">fact_check</span>Stock Opname</a>
+            <a class="manager-tab" th:classappend="${activePage == 'packages' ? ' active' : ''}" th:href="@{/packages}" th:attr="aria-current=${activePage == 'packages' ? 'page' : null}"><span class="material-symbols-outlined">restaurant_menu</span>Menu Paket</a>
+            <a class="manager-tab" th:classappend="${activePage == 'reports' ? ' active' : ''}" th:href="@{/reports/best-sellers}" th:attr="aria-current=${activePage == 'reports' ? 'page' : null}"><span class="material-symbols-outlined">assessment</span>Laporan</a>
+        </div>
+    </nav>
+</header>
+</body>
+</html>

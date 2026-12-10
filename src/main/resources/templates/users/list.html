@@ -1,0 +1,57 @@
+﻿<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pengguna &amp; Role | Inventori F&amp;B</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell"><header th:replace="~{fragments/manager-header :: managerHeader('users')}"></header><main class="content">
+    <header class="page-header"><div><p class="eyebrow">ADMINISTRASI AKSES</p><h1>Pengguna &amp; Role</h1><p>Daftar akun yang dapat mengakses sistem dan role yang diberikan.</p></div></header>
+    <p class="notice success" role="status" aria-live="polite" th:if="${success}" th:text="${success}"></p>
+    <p class="notice error" role="alert" aria-live="assertive" th:if="${error}" th:text="${error}"></p>
+
+    <section class="panel">
+        <h2>Tambah pengguna</h2>
+        <p class="empty">Buat akun baru lalu pilih role yang menentukan menu dan izin aksesnya. Contoh: pengguna <strong>rifki</strong> dengan role <strong>Manajer Operasional</strong>.</p>
+        <form class="form-grid" th:action="@{/users}" method="post">
+            <label>Nama pengguna
+                <input name="username" type="text" minlength="3" maxlength="80" pattern="[A-Za-z0-9._-]+" autocomplete="username" placeholder="rifki" required>
+            </label>
+            <label>Password awal
+                <input name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="Minimal 8 karakter" required>
+            </label>
+            <label>Role
+                <select name="roleId" required>
+                    <option value="">Pilih role</option>
+                    <option th:each="role : ${roles}" th:value="${role.id}" th:text="${role.name == 'ROLE_OPERATIONAL_MANAGER' ? 'Manajer Operasional' : (role.name == 'ROLE_SUPER_ADMIN' ? 'Super Admin' : (role.name == 'ROLE_HEAD_WAREHOUSE' ? 'Kepala Gudang' : (role.name == 'ROLE_PURCHASING' ? 'Purchasing' : (role.name == 'ROLE_CASHIER' ? 'Kasir' : role.name))))}"></option>
+                </select>
+            </label>
+            <div class="form-actions"><button class="button" type="submit">Tambah pengguna</button></div>
+        </form>
+    </section>
+
+    <section class="panel table-wrap">
+        <h2>Pengguna terdaftar</h2>
+        <table>
+            <thead><tr><th>Nama pengguna</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody>
+            <tr th:each="account : ${users}">
+                <td class="font-semibold" th:text="${account.username}">username</td>
+                <td><span class="badge badge-safe" th:each="role : ${account.roles}" th:text="${role.name == 'ROLE_OPERATIONAL_MANAGER' ? 'Manajer Operasional' : (role.name == 'ROLE_SUPER_ADMIN' ? 'Super Admin' : (role.name == 'ROLE_HEAD_WAREHOUSE' ? 'Kepala Gudang' : (role.name == 'ROLE_PURCHASING' ? 'Purchasing' : (role.name == 'ROLE_CASHIER' ? 'Kasir' : role.name))))}">Role</span></td>
+                <td><span class="badge" th:classappend="${account.enabled ? 'badge-safe' : 'badge-danger'}" th:text="${account.enabled ? 'Aktif' : 'Nonaktif'}">Aktif</span></td>
+                <td>
+                    <span class="empty" th:if="${account.username == currentUsername}">Akun Anda</span>
+                    <form th:unless="${account.username == currentUsername}" th:action="@{/users/{id}/delete(id=${account.id})}" method="post" onsubmit="return confirm('Hapus pengguna ini? Akun tersebut tidak dapat digunakan lagi.');">
+                        <button class="text-button" type="submit">Hapus</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(users)}"><td colspan="4" class="empty">Belum ada pengguna terdaftar.</td></tr>
+            </tbody>
+        </table>
+    </section>
+</main></div>
+</body>
+</html>

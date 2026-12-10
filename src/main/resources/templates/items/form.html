@@ -1,0 +1,11 @@
+﻿<!doctype html><html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"><head>
+    <script src="https://cdn.tailwindcss.com"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tambah Barang</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><div class="app-shell"><div sec:authorize="!hasAnyRole('OPERATIONAL_MANAGER','HEAD_WAREHOUSE','SUPER_ADMIN')"><nav th:replace="~{fragments/nav :: sidebar}"></nav></div><header th:replace="~{fragments/manager-header :: managerHeader('items')}"></header><header th:replace="~{fragments/warehouse-header :: warehouseHeader('items')}"></header><main class="content"><header class="page-header"><div><p class="eyebrow">MASTER DATA</p><h1>Tambah barang</h1></div></header><p class="notice error" th:if="${error}" th:text="${error}"></p>
+<form class="panel form-grid" th:action="@{/items}" method="post">
+<label>SKU<input name="sku" required maxlength="40"></label><label>Nama barang<input name="name" required maxlength="80"></label>
+<label>Kategori<select name="category" required><option th:each="category : ${categories}" th:value="${category}" th:text="${category}"></option></select></label>
+<label>Satuan dasar<input name="baseUnit" list="base-unit-options" value="KG" placeholder="KG, Liter, Pcs" required><datalist id="base-unit-options"><option value="KG"><option value="Liter"><option value="Pcs"><option value="G"><option value="ML"><option value="Pack"><option value="Kaleng"><option value="Jerigen"><option value="Galon"><option value="Donatsu"></datalist><small>Bahan makanan: KG. Minuman: Liter. Barang satuan: Pcs.</small></label><label>Satuan beli<input name="conversionUnit" placeholder="box, karung" required></label>
+<label>Jumlah satuan dasar per satuan beli<input name="conversionFactor" type="number" step="0.001" min="0.001" value="1" required></label>
+<label>Stok minimum<input name="minStock" type="number" step="0.001" min="0" value="0" required></label>
+<label class="check"><input type="checkbox" name="perishable" value="true"> Barang mudah rusak / perlu tanggal kedaluwarsa</label>
+<div class="form-actions"><button class="button" type="submit">Simpan</button><a class="button secondary" th:href="@{/items}">Batal</a></div></form></main></div></body></html>

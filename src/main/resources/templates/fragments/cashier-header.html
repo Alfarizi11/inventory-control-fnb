@@ -1,0 +1,26 @@
+﻿<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<header th:fragment="cashierHeader(activePage)" sec:authorize="hasRole('CASHIER')" class="manager-header cashier-header sticky top-0 z-30 border-b border-line bg-white">
+    <div class="manager-header-top manager-width flex h-16 items-center justify-between gap-3">
+        <a th:href="@{/dashboard}" class="flex shrink-0 items-center gap-2.5 text-ink no-underline">
+            <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-white"><span class="material-symbols-outlined">point_of_sale</span></span>
+            <span class="font-display text-lg font-bold tracking-tight">Inventori <span class="text-brand">F&amp;B</span></span>
+        </a>
+        <div class="flex items-center gap-2">
+            <div class="hidden items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-3 sm:flex">
+                <span class="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-white"><span class="material-symbols-outlined !text-base">person</span></span>
+                <span class="text-xs font-semibold text-ink"><span sec:authentication="name">cashier</span> · Kasir</span>
+            </div>
+            <form th:action="@{/logout}" method="post"><button type="submit" class="inline-flex h-10 items-center gap-2 rounded-lg border border-line bg-white px-3 text-sm font-semibold text-muted hover:bg-surface"><span class="material-symbols-outlined">logout</span><span class="hidden sm:inline">Keluar</span></button></form>
+        </div>
+    </div>
+    <nav aria-label="Navigasi kasir" class="border-t border-line bg-white">
+        <div class="manager-width flex items-center gap-1 overflow-x-auto">
+            <a class="manager-tab" th:classappend="${activePage == 'dashboard' ? ' active' : ''}" th:href="@{/dashboard}" th:attr="aria-current=${activePage == 'dashboard' ? 'page' : null}"><span class="material-symbols-outlined">space_dashboard</span>Dashboard</a>
+            <a class="manager-tab" th:classappend="${activePage == 'cashier' ? ' active' : ''}" th:href="@{/cashier}" th:attr="aria-current=${activePage == 'cashier' ? 'page' : null}"><span class="material-symbols-outlined">point_of_sale</span>Kasir</a>
+        </div>
+    </nav>
+</header>
+</body>
+</html>
