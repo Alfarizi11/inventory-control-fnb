@@ -10,18 +10,17 @@
 </head>
 <body>
 <div class="app-shell">
-    <div sec:authorize="!hasAnyRole('OPERATIONAL_MANAGER','HEAD_WAREHOUSE','SUPER_ADMIN')">
+    <div sec:authorize="!hasAuthority('PERM_DASHBOARD_READ')">
         <nav th:replace="~{fragments/nav :: sidebar}"></nav>
     </div>
     <header th:replace="~{fragments/manager-header :: managerHeader('items')}"></header>
-    <header th:replace="~{fragments/warehouse-header :: warehouseHeader('items')}"></header>
     <main class="content item-page">
         <header class="page-header item-page-header">
             <div>
                 <p class="eyebrow">MASTER DATA</p>
                 <h1>Barang</h1>
             </div>
-            <a class="button item-add-button" sec:authorize="hasAnyRole('SUPER_ADMIN','HEAD_WAREHOUSE')" th:href="@{/items/new}">
+            <a class="button item-add-button" sec:authorize="hasAuthority('PERM_PRODUCT_MANAGE')" th:href="@{/items/new}">
                 <span class="material-symbols-outlined" aria-hidden="true">add</span>Tambah Barang
             </a>
         </header>
@@ -60,7 +59,7 @@
                     <span class="item-card-sku" th:text="${item.sku}">SKU-000</span>
                     <div class="item-card-actions">
                         <a class="item-batch-link" th:href="@{/items/{id}(id=${item.id})}">Batch</a>
-                        <form sec:authorize="hasAnyRole('SUPER_ADMIN','OPERATIONAL_MANAGER')" th:action="@{/items/{id}/deactivate(id=${item.id})}" method="post">
+                        <form sec:authorize="hasAuthority('PERM_PRODUCT_MANAGE')" th:action="@{/items/{id}/deactivate(id=${item.id})}" method="post">
                             <button class="item-deactivate-button" type="submit">Nonaktifkan</button>
                         </form>
                     </div>

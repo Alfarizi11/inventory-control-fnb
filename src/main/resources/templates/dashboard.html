@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -12,7 +12,6 @@
     <header class="page-header">
         <div><p class="eyebrow">DASHBOARD · <span th:text="${roleLabel}">Role</span></p><h1>Selamat datang, <span th:text="${username}">pengguna</span></h1></div>
         <p th:if="${showInventoryDashboard}">Ringkasan yang ditampilkan mengikuti hak akses akun Anda.</p>
-        <p th:if="${showCashierDashboard}">Akses kasir hanya menampilkan menu yang tersedia untuk diproses.</p>
     </header>
     <p class="notice success" role="status" aria-live="polite" th:if="${success}" th:text="${success}"></p>
     <p class="notice error" role="alert" aria-live="assertive" th:if="${error}" th:text="${error}"></p>
@@ -33,11 +32,6 @@
                 <span th:text="${alert.message}">Pesan peringatan</span>
             </li>
         </ul>
-    </section>
-    <section class="panel" th:if="${showCashierDashboard}">
-        <h2>Area Kasir</h2>
-        <p>Menu aktif yang dapat diproses: <strong th:text="${packageCount}">0</strong></p>
-        <a class="button" th:href="@{/cashier}">Buka Kasir</a>
     </section>
 </main></div>
 </body>

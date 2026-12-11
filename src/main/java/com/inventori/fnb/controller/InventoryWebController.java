@@ -4,6 +4,7 @@ import com.inventori.fnb.entity.Item;
 import com.inventori.fnb.repository.ItemRepository;
 import com.inventori.fnb.service.InventoryService;
 import com.inventori.fnb.service.MasterDataService;
+import com.inventori.fnb.service.DailyStockOpnameService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -18,9 +19,10 @@ public class InventoryWebController {
     private final InventoryService inventory;
     private final MasterDataService masterData;
     private final ItemRepository items;
+    private final DailyStockOpnameService opnames;
 
-    public InventoryWebController(InventoryService inventory, MasterDataService masterData, ItemRepository items) {
-        this.inventory = inventory; this.masterData = masterData; this.items = items;
+    public InventoryWebController(InventoryService inventory, MasterDataService masterData, ItemRepository items, DailyStockOpnameService opnames) {
+        this.inventory = inventory; this.masterData = masterData; this.items = items; this.opnames = opnames;
     }
 
     @GetMapping("/goods-in")
@@ -55,16 +57,22 @@ public class InventoryWebController {
         return "redirect:/goods-out";
     }
 
-    @GetMapping("/adjustments")
-    public String adjustmentForm(Model model) { model.addAttribute("items", masterData.activeItems()); model.addAttribute("reasons", new String[]{"DAMAGED", "EXPIRED", "LOST", "INPUT_ERROR"}); return "inventory/adjustment"; }
+    @GetMapping({"/adjustments", "/reports/opname"})
+    public String adjustmentForm(@RequestParam(required = false) java.time.LocalDate date, Model model) {
+        java.time.LocalDate selectedDate = date == null ? java.time.LocalDate.now() : date;
+        model.addAttribute("date", selectedDate);
+        model.addAttribute("rows", opnames.calculate(selectedDate));
+        return "inventory/adjustment";
+    }
 
     @PostMapping("/adjustments")
-    public String adjust(@RequestParam Long itemId, @RequestParam BigDecimal physicalQty, @RequestParam String reason,
-                         @RequestParam(required = false) String reference, RedirectAttributes flash) {
+    public String adjust(@RequestParam java.time.LocalDate date, @RequestParam Long itemId,
+                         @RequestParam BigDecimal actualStock, @RequestParam(required = false) String note,
+                         org.springframework.security.core.Authentication authentication, RedirectAttributes flash) {
         try {
-            var movements = inventory.adjustToPhysicalCount(itemId, physicalQty, reason, reference);
-            flash.addFlashAttribute("success", movements.isEmpty() ? "Stok sudah sesuai dengan hitungan fisik." : "Penyesuaian dan jurnal mutasi berhasil dicatat.");
+            opnames.recordActual(date, itemId, actualStock, note, authentication.getName());
+            flash.addFlashAttribute("success", "Hasil hitung fisik tersimpan; selisih diperbarui.");
         } catch (RuntimeException exception) { flash.addFlashAttribute("error", exception.getMessage()); }
-        return "redirect:/adjustments";
+        return "redirect:/adjustments?date=" + date;
     }
 }

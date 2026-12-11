@@ -2,15 +2,10 @@ services:
   app:
     build: .
     environment:
-      SPRING_PROFILES_ACTIVE: local
-      DB_URL: ${DB_URL:-jdbc:mysql://host.docker.internal:3306/fnb_inventory?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+      SPRING_PROFILES_ACTIVE: mysql
+      DB_URL: ${DB_URL:-jdbc:mysql://host.docker.internal:3306/db_inventory_opname?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
       DB_USERNAME: ${DB_USERNAME:-root}
       DB_PASSWORD: ${DB_PASSWORD:-}
-      APP_PASSWORD_SUPERADMIN: ${APP_PASSWORD_SUPERADMIN:-Halo123}
-      APP_PASSWORD_WAREHOUSE: ${APP_PASSWORD_WAREHOUSE:-Halo123}
-      APP_PASSWORD_PURCHASING: ${APP_PASSWORD_PURCHASING:-Halo123}
-      APP_PASSWORD_CASHIER: ${APP_PASSWORD_CASHIER:-Halo123}
-      APP_PASSWORD_MANAGER: ${APP_PASSWORD_MANAGER:-Halo123}
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
     ports:
       - "127.0.0.1:8080:8080"

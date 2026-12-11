@@ -2,6 +2,9 @@ package com.inventori.fnb.service;
 
 import com.inventori.fnb.entity.Role;
 import com.inventori.fnb.entity.User;
+import com.inventori.fnb.entity.Permission;
+import com.inventori.fnb.entity.UserPermission;
+import com.inventori.fnb.repository.PermissionRepository;
 import com.inventori.fnb.repository.RoleRepository;
 import com.inventori.fnb.repository.UserRepository;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -12,17 +15,21 @@ import org.springframework.transaction.annotation.Transactional;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.Set;
+import java.util.Map;
+import java.util.HashSet;
 
 @Service
 public class UserAdministrationService {
     private final UserRepository users;
     private final RoleRepository roles;
     private final PasswordEncoder passwordEncoder;
+    private final PermissionRepository permissions;
 
-    public UserAdministrationService(UserRepository users, RoleRepository roles, PasswordEncoder passwordEncoder) {
+    public UserAdministrationService(UserRepository users, RoleRepository roles, PasswordEncoder passwordEncoder, PermissionRepository permissions) {
         this.users = users;
         this.roles = roles;
         this.passwordEncoder = passwordEncoder;
+        this.permissions = permissions;
     }
 
     @Transactional
@@ -59,11 +66,30 @@ public class UserAdministrationService {
         if (user.getUsername().equals(currentUsername)) {
             throw new IllegalArgumentException("Akun yang sedang digunakan tidak dapat dihapus.");
         }
-        boolean isSuperAdmin = user.getRoles().stream()
-                .anyMatch(role -> role.getName().equals("ROLE_SUPER_ADMIN"));
-        if (isSuperAdmin && users.countByRoleName("ROLE_SUPER_ADMIN") <= 1) {
-            throw new IllegalArgumentException("Super Admin terakhir tidak dapat dihapus.");
+        boolean isOwner = user.getRoles().stream()
+                .anyMatch(role -> role.getName().equals("ROLE_SYSTEM_OWNER"));
+        if (isOwner && users.countByRoleName("ROLE_SYSTEM_OWNER") <= 1) {
+            throw new IllegalArgumentException("Akun System Owner terakhir tidak dapat dinonaktifkan.");
         }
-        users.delete(user);
+        user.disable();
+        users.save(user);
+    }
+
+    @Transactional
+    public void updatePermissionOverrides(Long userId, Map<String, String> requested) {
+        User user = users.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("Pengguna tidak ditemukan."));
+        Set<UserPermission> overrides = new HashSet<>();
+        if (requested != null) requested.forEach((code, value) -> {
+            if (value == null || value.isBlank() || value.equals("INHERIT")) return;
+            Permission permission = permissions.findByCode(code)
+                    .orElseThrow(() -> new IllegalArgumentException("Permission tidak ditemukan: " + code));
+            UserPermission.Decision decision;
+            try { decision = UserPermission.Decision.valueOf(value); }
+            catch (IllegalArgumentException exception) { throw new IllegalArgumentException("Nilai izin tidak valid."); }
+            overrides.add(new UserPermission(permission, decision));
+        });
+        user.replacePermissionOverrides(overrides);
+        users.save(user);
     }
 }

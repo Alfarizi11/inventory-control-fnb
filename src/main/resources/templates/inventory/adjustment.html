@@ -1,5 +1,29 @@
-﻿<!doctype html><html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"><head>
-    <script src="https://cdn.tailwindcss.com"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stock Opname</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
-<body><div class="app-shell"><div sec:authorize="!hasAnyRole('OPERATIONAL_MANAGER','HEAD_WAREHOUSE','SUPER_ADMIN')"><nav th:replace="~{fragments/nav :: sidebar}"></nav></div><header th:replace="~{fragments/manager-header :: managerHeader('adjustments')}"></header><header th:replace="~{fragments/warehouse-header :: warehouseHeader('adjustments')}"></header><main class="content"><header class="page-header"><div><p class="eyebrow">STOCK OPNAME</p><h1>Penyesuaian stok fisik</h1><p>Sistem membandingkan jumlah fisik dengan saldo buku dan mencatat selisihnya.</p></div></header><p class="notice success" th:if="${success}" th:text="${success}"></p><p class="notice error" th:if="${error}" th:text="${error}"></p>
-<form class="panel form-grid" th:action="@{/adjustments}" method="post"><label>Barang<select name="itemId" required><option th:each="item : ${items}" th:value="${item.id}" th:text="${item.sku + ' — ' + item.name + ' (' + item.currentStock + ' ' + item.baseUnit + ')'}"></option></select></label><label>Jumlah fisik aktual<input name="physicalQty" type="number" step="0.001" min="0" required></label><label>Alasan selisih<select name="reason" required><option value="">Pilih alasan</option><option th:each="reason : ${reasons}" th:value="${reason}" th:text="${reason}"></option></select></label><label>Catatan / referensi<input name="reference"></label><div class="form-actions"><button class="button" type="submit">Hitung &amp; Simpan Adjustment</button></div></form>
-</main></div></body></html>
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stock Opname Harian</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body>
+<div class="app-shell"><header th:replace="~{fragments/manager-header :: managerHeader('adjustments')}"></header><main class="content">
+    <header class="page-header"><div><p class="eyebrow">STOCK OPNAME HARIAN</p><h1>Hitung stok fisik</h1><p>Bandingkan saldo sistem dengan hasil hitung fisik. Penyimpanan opname tidak menghapus atau menimpa transaksi stok.</p></div></header>
+    <p class="notice success" th:if="${success}" th:text="${success}"></p><p class="notice error" th:if="${error}" th:text="${error}"></p>
+    <form class="panel form-grid compact" th:action="@{/reports/opname}" method="get"><label>Tanggal opname<input type="date" name="date" th:value="${date}" required></label><div class="form-actions"><button class="button" type="submit">Tampilkan</button></div></form>
+    <section class="panel table-wrap"><table>
+        <thead><tr><th>Bahan</th><th>Beginning</th><th>Stock In</th><th>Sold / Out</th><th>Mutasi Masuk</th><th>System Stock</th><th>Actual</th><th>Variance</th><th>Input hasil hitung</th></tr></thead>
+        <tbody>
+        <tr th:each="row : ${rows}">
+            <td><strong th:text="${row.item.name}">Bahan</strong><br><small th:text="${row.item.sku + ' · ' + row.item.baseUnit}">SKU</small></td>
+            <td th:text="${row.beginningStock}">0</td><td th:text="${row.stockIn}">0</td><td th:text="${row.soldOrOut}">0</td><td th:text="${row.mutationNet}">0</td><td th:text="${row.systemStock}">0</td>
+            <td th:text="${row.counted ? row.actualStock : 'Belum dihitung'}">Belum dihitung</td>
+            <td th:text="${row.counted ? row.variance : '—'}">—</td>
+            <td><form sec:authorize="hasAuthority('PERM_STOCK_OPNAME_MANAGE')" class="form-grid compact" th:action="@{/adjustments}" method="post">
+                <input type="hidden" name="date" th:value="${date}"><input type="hidden" name="itemId" th:value="${row.item.id}">
+                <label class="sr-only" th:for="${'actual-' + row.item.id}">Actual stock</label><input th:id="${'actual-' + row.item.id}" name="actualStock" type="number" min="0" step="0.001" th:value="${row.actualStock}" placeholder="Jumlah fisik" required>
+                <input name="note" maxlength="255" th:value="${row.differenceNote}" placeholder="Catatan selisih (opsional)">
+                <button class="button secondary" type="submit">Simpan</button>
+            </form></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(rows)}"><td colspan="9" class="empty">Tidak ada bahan aktif untuk dihitung.</td></tr>
+        </tbody>
+    </table></section>
+</main></div>
+</body>
+</html>

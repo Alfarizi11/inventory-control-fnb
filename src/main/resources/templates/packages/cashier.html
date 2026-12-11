@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,10 +8,8 @@
 </head>
 <body>
 <div class="app-shell">
-    <div sec:authorize="!hasAnyRole('OPERATIONAL_MANAGER','HEAD_WAREHOUSE','CASHIER')"><nav th:replace="~{fragments/nav :: sidebar}"></nav></div>
+    <div sec:authorize="!hasAuthority('PERM_DASHBOARD_READ')"><nav th:replace="~{fragments/nav :: sidebar}"></nav></div>
     <header th:replace="~{fragments/manager-header :: managerHeader('cashier')}"></header>
-    <header th:replace="~{fragments/warehouse-header :: warehouseHeader('cashier')}"></header>
-    <header th:replace="~{fragments/cashier-header :: cashierHeader('cashier')}"></header>
     <main class="content">
         <header class="page-header">
             <div><p class="eyebrow">SIMULASI POS</p><h1>Kasir</h1><p>Pesanan mengurangi stok bahan secara FEFO. Jika stok komponen tidak cukup, pesanan dibatalkan seluruhnya.</p></div>

@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <body>
 <div th:fragment="sidebar" class="navigation-root">
@@ -7,16 +7,19 @@
 <nav class="sidebar fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-slate-950 px-4 py-6 text-slate-100" id="app-sidebar">
     <a class="brand mb-8 block text-xl font-bold tracking-tight text-white" th:href="@{/dashboard}">Inventori <strong class="text-emerald-400">F&amp;B</strong></a>
     <span class="nav-section-label">MENU UTAMA</span>
-    <a sec:authorize="hasAnyRole('SUPER_ADMIN','HEAD_WAREHOUSE','PURCHASING','CASHIER','OPERATIONAL_MANAGER')" th:href="@{/dashboard}">Dashboard</a>
-    <a sec:authorize="hasAnyRole('SUPER_ADMIN','HEAD_WAREHOUSE','PURCHASING','OPERATIONAL_MANAGER')" th:href="@{/items}">Barang</a>
-    <a sec:authorize="hasAnyRole('SUPER_ADMIN','OPERATIONAL_MANAGER','HEAD_WAREHOUSE','PURCHASING')" th:href="@{/suppliers}">Supplier</a>
-    <a sec:authorize="hasAnyRole('SUPER_ADMIN','OPERATIONAL_MANAGER','HEAD_WAREHOUSE','PURCHASING')" th:href="@{/goods-in}">Barang Masuk</a>
-    <a sec:authorize="hasAnyRole('SUPER_ADMIN','HEAD_WAREHOUSE','OPERATIONAL_MANAGER')" th:href="@{/goods-out}">Barang Keluar</a>
-    <a sec:authorize="hasAnyRole('SUPER_ADMIN','HEAD_WAREHOUSE','OPERATIONAL_MANAGER')" th:href="@{/adjustments}">Stock Opname</a>
-    <a sec:authorize="hasAnyRole('SUPER_ADMIN','HEAD_WAREHOUSE','OPERATIONAL_MANAGER')" th:href="@{/packages}">Menu Paket</a>
-    <a sec:authorize="hasAnyRole('SUPER_ADMIN','CASHIER','OPERATIONAL_MANAGER')" th:href="@{/cashier}">Kasir</a>
-    <a sec:authorize="hasAnyRole('SUPER_ADMIN','HEAD_WAREHOUSE','PURCHASING','OPERATIONAL_MANAGER')" th:href="@{/reports/best-sellers}">Laporan</a>
-    <a sec:authorize="hasRole('SUPER_ADMIN')" th:href="@{/users}">Pengguna &amp; Role</a>
+    <a sec:authorize="hasAuthority('PERM_DASHBOARD_READ')" th:href="@{/dashboard}">Dashboard</a>
+    <a sec:authorize="hasAuthority('PERM_PRODUCT_READ')" th:href="@{/items}">Barang</a>
+    <a sec:authorize="hasAuthority('PERM_SUPPLIER_READ')" th:href="@{/suppliers}">Supplier</a>
+    <a sec:authorize="hasAuthority('PERM_PURCHASE_ORDER_MANAGE')" th:href="@{/purchase-orders}">Purchase Order</a>
+    <a sec:authorize="hasAuthority('PERM_STOCK_IN')" th:href="@{/goods-in}">Barang Masuk</a>
+    <a sec:authorize="hasAuthority('PERM_STOCK_OUT')" th:href="@{/goods-out}">Barang Keluar</a>
+    <a sec:authorize="hasAuthority('PERM_STOCK_HISTORY_READ')" th:href="@{/stock-movements}">Riwayat Stok</a>
+    <a sec:authorize="hasAuthority('PERM_STOCK_OPNAME_MANAGE')" th:href="@{/adjustments}">Stock Opname</a>
+    <a sec:authorize="hasAuthority('PERM_STOCK_OPNAME_REPORT')" th:href="@{/reports/opname}">Laporan Opname</a>
+    <a sec:authorize="hasAuthority('PERM_PRODUCT_READ')" th:href="@{/packages}">Menu Paket</a>
+    <a sec:authorize="hasAuthority('PERM_STOCK_OUT')" th:href="@{/cashier}">Proses Penjualan</a>
+    <a sec:authorize="hasAuthority('PERM_REPORT_READ')" th:href="@{/reports/best-sellers}">Laporan</a>
+    <a sec:authorize="hasAuthority('PERM_USER_MANAGE')" th:href="@{/users}">Pengguna &amp; Hak Akses</a>
     <form class="logout-form mt-auto border-t border-slate-700 pt-4" th:action="@{/logout}" method="post"><button class="link-button w-full rounded-lg px-3 py-2 text-left font-medium text-slate-300 hover:bg-slate-800 hover:text-white" type="submit">Keluar</button></form>
 </nav>
 <script>

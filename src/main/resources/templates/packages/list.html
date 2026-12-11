@@ -1,10 +1,10 @@
 <!doctype html><html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <script src="https://cdn.tailwindcss.com"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Menu Paket &amp; Resep</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
-<body><div class="app-shell"><div sec:authorize="!hasAnyRole('OPERATIONAL_MANAGER','HEAD_WAREHOUSE','SUPER_ADMIN')"><nav th:replace="~{fragments/nav :: sidebar}"></nav></div><header th:replace="~{fragments/manager-header :: managerHeader('packages')}"></header><header th:replace="~{fragments/warehouse-header :: warehouseHeader('packages')}"></header><main class="content">
+<body><div class="app-shell"><div sec:authorize="!hasAuthority('PERM_DASHBOARD_READ')"><nav th:replace="~{fragments/nav :: sidebar}"></nav></div><header th:replace="~{fragments/manager-header :: managerHeader('packages')}"></header><main class="content">
 <header class="page-header"><div><p class="eyebrow">MASTER RESEP</p><h1>Menu Paket &amp; BOM</h1><p>Masukkan bahan KG dalam gram (G), minuman Liter dalam mililiter (ML), dan pertahankan satuan seperti Pcs untuk barang satuan.</p></div></header>
 <p class="notice success" th:if="${success}" th:text="${success}"></p><p class="notice error" th:if="${error}" th:text="${error}"></p>
-<section class="panel" sec:authorize="hasAnyRole('SUPER_ADMIN','HEAD_WAREHOUSE','OPERATIONAL_MANAGER')"><h2 th:text="${selectedRecipe != null ? 'Ubah resep' : 'Tambah resep'}">Tambah resep</h2>
+<section class="panel" sec:authorize="hasAuthority('PERM_PRODUCT_MANAGE')"><h2 th:text="${selectedRecipe != null ? 'Ubah resep' : 'Tambah resep'}">Tambah resep</h2>
 <form class="form-grid package-form" th:action="@{/packages}" method="post"><input type="hidden" name="id" th:if="${selectedRecipe != null}" th:value="${selectedRecipe?.id}">
 <label>Nama menu paket<input name="name" required maxlength="100" th:value="${selectedRecipe?.name}"></label>
 <div class="recipe-lines" id="recipe-lines"><div class="recipe-line" th:each="component : ${selectedRecipe?.components}">
@@ -15,7 +15,7 @@
 <div class="form-actions"><button class="button secondary" type="button" id="add-line">Tambah bahan</button><button class="button" type="submit">Simpan Resep</button></div></form></section>
 <section class="panel table-wrap"><h2>Daftar resep aktif</h2><table><thead><tr><th>Menu Paket</th><th>Komposisi per porsi</th><th>Aksi</th></tr></thead><tbody>
 <tr th:each="recipe : ${packages}"><td th:text="${recipe.name}"></td><td><ul class="component-list"><li th:each="component : ${recipe.components}" th:text="${component.item.name + ' · ' + component.recipeInputQuantity + ' ' + component.recipeInputUnit}"></li></ul></td>
-<td><a th:href="@{/packages/{id}/edit(id=${recipe.id})}" sec:authorize="hasAnyRole('SUPER_ADMIN','HEAD_WAREHOUSE','OPERATIONAL_MANAGER')">Ubah</a> <form class="inline" th:action="@{/packages/{id}/deactivate(id=${recipe.id})}" method="post" sec:authorize="hasAnyRole('SUPER_ADMIN','HEAD_WAREHOUSE')"><button class="text-button" type="submit">Nonaktifkan</button></form></td></tr>
+<td><a th:href="@{/packages/{id}/edit(id=${recipe.id})}" sec:authorize="hasAuthority('PERM_PRODUCT_MANAGE')">Ubah</a> <form class="inline" th:action="@{/packages/{id}/deactivate(id=${recipe.id})}" method="post" sec:authorize="hasAuthority('PERM_PRODUCT_MANAGE')"><button class="text-button" type="submit">Nonaktifkan</button></form></td></tr>
 <tr th:if="${#lists.isEmpty(packages)}"><td colspan="3" class="empty">Belum ada menu paket aktif.</td></tr></tbody></table></section>
 </main></div>
 <script>
